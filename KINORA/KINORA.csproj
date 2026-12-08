@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Visual Studio 2026 leveres med .NET 10. Har du kun .NET 8 installeret, så skift til net8.0-windows -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>KINORA</RootNamespace>
+    <AssemblyName>KINORA</AssemblyName>
+    <AssemblyTitle>KINORA</AssemblyTitle>
+    <Product>KINORA</Product>
+    <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
+
+
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\icon.ico" />
+    <Resource Include="Resources\icon.png" />
+  </ItemGroup>
+
+</Project>

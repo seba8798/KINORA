@@ -1,0 +1,313 @@
+<Window x:Class="KINORA.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="clr-namespace:KINORA.Controls"
+        xmlns:loc="clr-namespace:KINORA.Services"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{loc:T Title}"
+        Icon="/Resources/icon.png"
+        Width="1100" Height="780"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI Variable Display, Segoe UI">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="52" CornerRadius="0" GlassFrameThickness="0"
+                            ResizeBorderThickness="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar"/>
+    </Window.TaskbarItemInfo>
+
+    <Window.Resources>
+
+        <!-- Kort til hver aktivitet -->
+        <DataTemplate x:Key="ActivityCard">
+            <Grid Margin="0,0,0,10">
+                <Border CornerRadius="18" Padding="14"
+                        Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource SurfaceBorderBrush}" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Width="50" Height="50" CornerRadius="15" Background="{Binding SoftBrush}">
+                            <TextBlock Text="{Binding Emoji}" FontSize="25" FontFamily="Segoe UI Emoji"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Margin="14,0,8,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="190"/>
+                                <Border x:Name="Badge" Visibility="Collapsed" Margin="10,0,0,0" Padding="8,2"
+                                        CornerRadius="8" Background="{Binding SoftBrush}" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding BadgeText}" FontSize="10" FontWeight="Bold"
+                                               Foreground="{Binding AccentBrush}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{Binding RecommendationText}" FontSize="12"
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="–" Style="{StaticResource StepButton}" Click="StepDown_Click"/>
+                            <StackPanel Width="52" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding MinutesText}" FontSize="22" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+                                <TextBlock Text="{loc:T Unit.Min}" FontSize="11" HorizontalAlignment="Center"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,-2,0,0"/>
+                            </StackPanel>
+                            <Button Content="+" Style="{StaticResource StepButton}" Click="StepUp_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="ActiveBorder" CornerRadius="18" BorderThickness="1.6"
+                        BorderBrush="{Binding AccentBrush}" Opacity="0" IsHitTestVisible="False"/>
+            </Grid>
+
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter TargetName="ActiveBorder" Property="Opacity" Value="1"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasBadge}" Value="True">
+                    <Setter TargetName="Badge" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Lille statistikflise -->
+        <Style x:Key="StatTile" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource SurfaceBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+
+        <!-- Baggrundsglød -->
+        <Canvas IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse x:Name="BlobAccent" Width="760" Height="760" Canvas.Left="-300" Canvas.Top="-320" Opacity="0.26">
+                <Ellipse.OpacityMask>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#FF000000" Offset="0"/>
+                        <GradientStop Color="#00000000" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.OpacityMask>
+            </Ellipse>
+            <Ellipse Width="700" Height="700" Canvas.Left="650" Canvas.Top="420" Fill="#4B3BFF" Opacity="0.16">
+                <Ellipse.OpacityMask>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#FF000000" Offset="0"/>
+                        <GradientStop Color="#00000000" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.OpacityMask>
+            </Ellipse>
+        </Canvas>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="52"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Titellinje -->
+            <Grid Grid.Row="0">
+                <StackPanel Orientation="Horizontal" Margin="28,0,0,0" VerticalAlignment="Center">
+                    <Border x:Name="LogoDot" Width="12" Height="12" CornerRadius="6"/>
+                    <TextBlock Text="{loc:T Title}" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0"
+                               Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Margin="0,0,14,0" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Content="&#xE921;" Style="{StaticResource CaptionButton}" Click="Minimize_Click"
+                            ToolTip="{loc:T Tip.Minimize}"/>
+                    <Button Content="&#xE8BB;" Style="{StaticResource CloseCaptionButton}" Click="Close_Click"
+                            ToolTip="{loc:T Tip.Close}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Indhold (skaleres automatisk på små skærme) -->
+            <Viewbox Grid.Row="1" Stretch="Uniform">
+                <Grid Width="1100" Height="728">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="560"/>
+                        <ColumnDefinition Width="24"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- ============ VENSTRE: Nedtælling ============ -->
+                    <Border Grid.Column="0" Margin="28,0,0,28" CornerRadius="30" Padding="32,28,32,26"
+                            BorderBrush="{StaticResource SurfaceBorderBrush}" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#181E42" Offset="0"/>
+                                <GradientStop Color="#0F1330" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0">
+                                <TextBlock x:Name="StateText" FontSize="12" FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock x:Name="ActivityText" FontSize="34" FontWeight="SemiBold"
+                                           Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="DescText" FontSize="14" TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Foreground="{StaticResource MutedBrush}" LineHeight="21" MinHeight="42"/>
+                            </StackPanel>
+
+                            <Grid Grid.Row="1" Width="340" Height="340" HorizontalAlignment="Center"
+                                  VerticalAlignment="Center">
+                                <ctl:ProgressRing x:Name="Ring" Thickness="18" Progress="1">
+                                    <ctl:ProgressRing.TrackBrush>
+                                        <SolidColorBrush Color="#1FFFFFFF"/>
+                                    </ctl:ProgressRing.TrackBrush>
+                                    <ctl:ProgressRing.Effect>
+                                        <DropShadowEffect x:Name="RingGlow" BlurRadius="34" ShadowDepth="0"
+                                                          Opacity="0.65" Color="#7C8BFF"/>
+                                    </ctl:ProgressRing.Effect>
+                                </ctl:ProgressRing>
+
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock x:Name="EmojiText" FontSize="40" FontFamily="Segoe UI Emoji"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="TimeText" Text="60:00" FontSize="78" FontWeight="Light"
+                                               HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="RecoText" FontSize="13" HorizontalAlignment="Center"
+                                               Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,18">
+                                <Button x:Name="StartButton" Style="{StaticResource PrimaryButton}"
+                                        MinWidth="170" Click="Start_Click"/>
+                                <Button Content="{loc:T Btn.Skip}" Style="{StaticResource GhostButton}" Margin="12,0,0,0"
+                                        Click="Skip_Click"/>
+                                <Button Content="{loc:T Btn.Reset}" Style="{StaticResource GhostButton}" Margin="12,0,0,0"
+                                        Click="Reset_Click"/>
+                            </StackPanel>
+
+                            <Border Grid.Row="3" HorizontalAlignment="Center" CornerRadius="14" Padding="16,9"
+                                    Background="#14FFFFFF">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="NextEmoji" FontSize="16" FontFamily="Segoe UI Emoji"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="NextText" FontSize="13" Margin="10,0,0,0" VerticalAlignment="Center"
+                                               Foreground="#C9D0F5"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- ============ HØJRE: Rytme, cyklus, dagens tal, indstillinger ============ -->
+                    <StackPanel Grid.Column="2" Margin="0,0,28,0">
+
+                        <Grid Margin="0,0,0,14">
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock Text="{loc:T Header.Title}" FontSize="24" FontWeight="SemiBold"/>
+                                <TextBlock Text="{loc:T Header.Subtitle}" FontSize="13" TextWrapping="Wrap" MaxWidth="290"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Button Content="{loc:T Header.Restore}" Style="{StaticResource LinkButton}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Click="RestoreDefaults_Click"/>
+                        </Grid>
+
+                        <ItemsControl x:Name="CardsList" ItemTemplate="{StaticResource ActivityCard}"
+                                      Focusable="False"/>
+
+                        <!-- Cyklus -->
+                        <Grid Margin="2,6,2,8">
+                            <TextBlock Text="{loc:T Section.Cycle}" FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock x:Name="CycleTotalText" FontSize="12" HorizontalAlignment="Right"
+                                       Foreground="{StaticResource MutedBrush}"/>
+                        </Grid>
+                        <Grid x:Name="TimelineGrid" Height="14" Margin="2,0,2,18"/>
+
+                        <!-- I dag -->
+                        <TextBlock Text="{loc:T Section.Today}" FontSize="11" FontWeight="Bold" Margin="2,0,2,8"
+                                   Foreground="{StaticResource MutedBrush}"/>
+                        <UniformGrid Columns="4" Margin="0,0,-8,16">
+                            <Border Style="{StaticResource StatTile}">
+                                <StackPanel>
+                                    <TextBlock x:Name="SitTodayText" Text="0m" FontSize="19" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:T Stat.Sat}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatTile}">
+                                <StackPanel>
+                                    <TextBlock x:Name="StandTodayText" Text="0m" FontSize="19" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:T Stat.Stood}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatTile}">
+                                <StackPanel>
+                                    <TextBlock x:Name="MoveTodayText" Text="0m" FontSize="19" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:T Stat.Moved}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatTile}">
+                                <StackPanel>
+                                    <TextBlock x:Name="CyclesText" Text="0" FontSize="19" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:T Stat.Cycles}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- Påmindelser -->
+                        <Border CornerRadius="18" Padding="18,16,18,6" Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource SurfaceBorderBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{loc:T Section.Reminders}" FontSize="11" FontWeight="Bold" Margin="0,0,0,12"
+                                           Foreground="{StaticResource MutedBrush}"/>
+                                <UniformGrid Columns="2">
+                                    <CheckBox x:Name="ChkPopups" Content="{loc:T Opt.Popups}"
+                                              Style="{StaticResource ToggleSwitch}" Click="Option_Click"/>
+                                    <CheckBox x:Name="ChkSound" Content="{loc:T Opt.Sound}"
+                                              Style="{StaticResource ToggleSwitch}" Click="Option_Click"/>
+                                    <CheckBox x:Name="ChkAuto" Content="{loc:T Opt.Auto}"
+                                              Style="{StaticResource ToggleSwitch}" Click="Option_Click"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,-4,0,6">
+                                        <TextBlock Text="{loc:T Opt.Warn}" FontSize="13" Foreground="#C9D0F5"
+                                                   VerticalAlignment="Center" Margin="0,0,10,0"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="120"/>
+                                        <Button Content="–" Style="{StaticResource StepButton}" Width="28" Height="28"
+                                                Click="WarnDown_Click"/>
+                                        <TextBlock x:Name="WarnText" Width="46" TextAlignment="Center" FontSize="13"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Button Content="+" Style="{StaticResource StepButton}" Width="28" Height="28"
+                                                Click="WarnUp_Click"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Viewbox>
+        </Grid>
+    </Grid>
+</Window>
